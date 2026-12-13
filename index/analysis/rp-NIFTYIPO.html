@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+<meta name="date" content="2026-12-10" />
+
+<title>Index Analysis</title>
+
+<script src="rmdlib/header-attrs-2.30/header-attrs.js"></script>
+<script src="rmdlib/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="rmdlib/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="rmdlib/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="rmdlib/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="rmdlib/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="rmdlib/navigation-1.1/tabsets.js"></script>
+<link href="rmdlib/htmltools-fill-0.5.9/fill.css" rel="stylesheet" />
+<script src="rmdlib/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<link href="rmdlib/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet" />
+<script src="rmdlib/datatables-binding-0.32/datatables.js"></script>
+<link href="rmdlib/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet" />
+<link href="rmdlib/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet" />
+<script src="rmdlib/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
+<link href="rmdlib/crosstalk-1.2.0/css/crosstalk.min.css" rel="stylesheet" />
+<script src="rmdlib/crosstalk-1.2.0/js/crosstalk.min.js"></script>
+<link href="rmdlib/font-awesome-6.4.0/css/all.min.css" rel="stylesheet" />
+<link href="rmdlib/font-awesome-6.4.0/css/v4-shims.min.css" rel="stylesheet" />
+<meta name="description" content="Index analysis. Risk metrics, constituent changes, etc..." />
+<meta property="og:image" content="https://avatars3.githubusercontent.com/u/21966469?s=400&v=4" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-inverse  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">StockViz</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <span class="fa fa-globe"></span>
+     
+    Macro
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="https://stockviz.github.io/reports01/macro/rp-bnd.html">Fixed Income</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports01/macro/rp-cur.html">Currencies</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports01/macro/rp-cmdy.html">Commodities</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <span class="fa fa-arrows-v"></span>
+     
+    52w H&amp;L
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="https://stockviz.github.io/reports01/eq/52wk-IN.html">India</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports01/eq/52wk-US.html">US</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <span class="fa fa-rocket"></span>
+     
+    ATH
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="https://stockviz.github.io/reports01/eq/ath-IN.html">India</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports01/eq/ath-US.html">US</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <span class="fa fa-magnet"></span>
+     
+    Drawdowns
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="https://stockviz.github.io/reports01/eq/drawdowns-IN.html">India</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports01/eq/drawdowns-US.html">US</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <span class="fa fa-train"></span>
+     
+    Streaks
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="https://stockviz.github.io/reports01/eq/streaks-IN.html">India</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports01/eq/streaks-US.html">US</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <span class="fa fa-hand-pointer-o"></span>
+     
+    Indian Indices
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="https://stockviz.github.io/reports01/index/rp-risk.html">Performance Metrics</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports01/index/rp-IN.html">Index Changes</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports01/index/rp-MKT-CAP.html">Classification Changes</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports01/index/rp-industry.html">Industry Metrics</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports01/index/rp-syn.html">Synthetic Indices</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports01/index/rp-vol-NIFTY.html">NIFTY Volatility</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports01/index/rp-valuations.html">Valuations</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports01/eq/results-IN.html">Result Dates</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports02/eq-in/rp-margin.html">Margin Report</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <span class="fa fa-shopping-bag"></span>
+     
+    Funds
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="https://stockviz.github.io/reports03/mf/rp-IN.html">Indian Mutual Funds</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports03/pms/rp-IN.html">Indian PMS</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports02/etf-us/rp-risk.html">US ETFs</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports02/etf-us/rp-sector.html">US Sector ETFs</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports02/etf-us/rp-country.html">Country $ ETFs</a>
+    </li>
+  </ul>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <span class="fa fa-percent"></span>
+     
+    Fama-French
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="https://stockviz.github.io/reports02/etf-us/rp-fama-french-industry.html">Industry</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports02/etf-us/rp-fama-french-factors.html">Factors</a>
+    </li>
+    <li>
+      <a href="https://stockviz.github.io/reports02/etf-us/rp-fama-french-regression.html">Regressions</a>
+    </li>
+  </ul>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://stockviz.biz">
+    <span class="fa fa-home"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="https://stockviz.substack.com">
+    <span class="fa fa-envelope-o"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Index Analysis</h1>
+<h3 class="subtitle">NIFTY IPO</h3>
+<h4 class="date">December 10, 2026</h4>
+
+</div>
+
+
+<div id="constituent-changes" class="section level3">
+<h3>Constituent Changes</h3>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-6355cd2c3589bacf40fd" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-6355cd2c3589bacf40fd">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-12-09<\/caption>","data":[["FOODLINK"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-df784e5a1736c7e2f400" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-df784e5a1736c7e2f400">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-12-03<\/caption>","data":[["MAHACOAL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-b8056b013acd721e1570" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-b8056b013acd721e1570">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-12-02<\/caption>","data":[["CRYSTALCP"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-6906bf8076aa7187294f" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-6906bf8076aa7187294f">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-11-11<\/caption>","data":[["BCSSL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-473410bfb2c13d650580" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-473410bfb2c13d650580">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-11-09<\/caption>","data":[["MKJEWELS"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-8941f1562131c9f9fe89" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-8941f1562131c9f9fe89">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-11-08<\/caption>","data":[["BLSPOLY","SFCTECH"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-e5bed2b89d713093f1e6" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-e5bed2b89d713093f1e6">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-11-06<\/caption>","data":[["EDELALTS"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-ab9eaead0cae4959c509" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-ab9eaead0cae4959c509">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-11-03<\/caption>","data":[["JPL","PARASHLTH"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-74a0eff3e4be0f549a52" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-74a0eff3e4be0f549a52">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-10-29<\/caption>","data":[["BONFIG","SMT","TONBO","ZETWERK"],[null,"","",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":9,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[9,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-846ffa00528e1d8ba413" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-846ffa00528e1d8ba413">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-10-28<\/caption>","data":[["FUSIONCX"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-331032d284a842e908b6" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-331032d284a842e908b6">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-10-27<\/caption>","data":[["HDFIRE"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-8c7ae4e3a6da4d1ae603" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-8c7ae4e3a6da4d1ae603">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-10-15<\/caption>","data":[["NITYAS","VNL"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-79f8bdd6fd8b34475c29" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-79f8bdd6fd8b34475c29">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-10-12<\/caption>","data":[["SRIT"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-511c17596c0263828639" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-511c17596c0263828639">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-10-09<\/caption>","data":[["ACEVECTOR","GERMAN","ORIENTCABL","RUNWALENTR"],[null,"","",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":9,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[9,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-e3624a797da8b6e31375" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-e3624a797da8b6e31375">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-10-08<\/caption>","data":[["AONESTEELS","MONEYVIEW"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-a05de3f8f419238999ca" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-a05de3f8f419238999ca">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-10-07<\/caption>","data":[["ADROITIND","ARMEE","ELEVATE","SWASTIKAIN"],[null,"","",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":9,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[9,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-9a6be9c4a6ad35067b46" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-9a6be9c4a6ad35067b46">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-10-06<\/caption>","data":[["VARMORA"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-59a34a276d6943ee1d2e" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-59a34a276d6943ee1d2e">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-09-30<\/caption>","data":[["SONA","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],["ADVANCE","AHCL","ALLTIME","ANTHEM","ARSSBL","ATLANTAELE","BLUESTONE","BMWVENTLTD","BRIGHOTEL","CPPLUS","CRAMC","CRIZAC","EBGNG","EPACKPEB","EUROPRATIK","FABTECH","GANESHCP","GEMAROMA","GKENERGY","GLOTTIS","HDBFS","HILINFRA","IGCL","INDIQUBE","IVALUE","JAINREC","JARO","JSWCEMENT","LAXMIINDIA","LGEINDIA","LOTUSDEV","MBEL","MEIL","PACEDIGITK","PATELRMART","REGAAL","RUBICON","SAATVIKGL","SAMBHV","SHANTIGOLD","SHREEJISPG","SHRINGARMS","SMARTWORKS","SOLARWORLD","STYL","TATACAP","TRAVELFOOD","TRUALT","URBANCO","VIKRAMSOLR","VIKRAN","VMSTMT","WEWORK"]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":58,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[10,25,50,58,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-4368d80d75bfeab7e085" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-4368d80d75bfeab7e085">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-09-29<\/caption>","data":[["HEROMOTORS","JSIPL","SSRETAIL"],[null,"",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":8,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-13949ffcc8d488193256" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-13949ffcc8d488193256">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-09-24<\/caption>","data":[["VEEGALAND"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-4546c0d0a5b265deeb37" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-4546c0d0a5b265deeb37">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-09-23<\/caption>","data":[["ARCIL","KARAMTARA","LCCPROJECT","MPIMANIPAL","RENTOMOJO","STEAMHOUSE"],[null,"","","","",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":11,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[10,11,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-88e9fa36f17569c54481" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-88e9fa36f17569c54481">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-09-22<\/caption>","data":[["GLASSWALL","KANOHAR","PRASOLCHEM"],[null,"",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":8,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-c18fbb55be0b593ae3ed" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-c18fbb55be0b593ae3ed">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-09-21<\/caption>","data":[["PRANAV"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-303593764dc9210794c1" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-303593764dc9210794c1">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-09-15<\/caption>","data":[["DEEPA"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-9d9560e6896f21b53742" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-9d9560e6896f21b53742">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-09-11<\/caption>","data":[["PERNIASPOP"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-52f06741c51915a48133" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-52f06741c51915a48133">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-09-10<\/caption>","data":[["ESDS"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-c3717d3a625a9235c326" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-c3717d3a625a9235c326">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-09-09<\/caption>","data":[["LUMINO"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-ab42a82f127335c3841f" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-ab42a82f127335c3841f">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-09-08<\/caption>","data":[["ANNU"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-e0d7dd5024e970b558e2" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-e0d7dd5024e970b558e2">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-09-07<\/caption>","data":[["AUGMONT","HTEL","SKYWAYS","SYMBIOTEC","TEMPSENS"],[null,"","","",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":10,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-8fcc241f6fa689eef1c9" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-8fcc241f6fa689eef1c9">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-09-01<\/caption>","data":[["GAJA"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-8770e663a4ff162073c8" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-8770e663a4ff162073c8">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-08-31<\/caption>","data":[["SHANKESH","SUNSHINE"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-430d5fa541e441ec3913" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-430d5fa541e441ec3913">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-08-28<\/caption>","data":[["HORIZONIND","LALITHAA"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-366a7fd108dc7dcdc631" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-366a7fd108dc7dcdc631">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-08-25<\/caption>","data":[["BLEL","SHIPROCKET"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-800e21f5cdd97103c47c" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-800e21f5cdd97103c47c">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-08-24<\/caption>","data":[["MILKYMIST"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-faf10b627557d826efc1" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-faf10b627557d826efc1">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-08-21<\/caption>","data":[["DHOOTTRANS","MOLBIO"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-4def1ff35f9e2fc32752" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-4def1ff35f9e2fc32752">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-08-20<\/caption>","data":[["LEAPIND","TECHNOCRAF"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-d8a567b9c60b44130d34" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-d8a567b9c60b44130d34">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-08-18<\/caption>","data":[["ARDEE"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-4f9b17a60ffd5708eeb2" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-4f9b17a60ffd5708eeb2">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-08-12<\/caption>","data":[["JNPR","MVELECTRO"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-a610d240923e2a6379c8" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-a610d240923e2a6379c8">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-08-11<\/caption>","data":[["MANIPALHOS"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-101fbf5d1688062f5336" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-101fbf5d1688062f5336">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-08-06<\/caption>","data":[["INDOMIM","LCL","XTRANET"],[null,"",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":8,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-8fc0b8a5933d085feaf1" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-8fc0b8a5933d085feaf1">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-07-30<\/caption>","data":[["CMLL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-a3d0fc70b3e34fe80c12" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-a3d0fc70b3e34fe80c12">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-07-27<\/caption>","data":[["ALPINETEX","SBIFUNDS"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-076974415521ec49c010" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-076974415521ec49c010">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-07-22<\/caption>","data":[["LASERPOWER"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-187dae051cd33e3e0506" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-187dae051cd33e3e0506">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-07-21<\/caption>","data":[["KUSUMGAR"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-77b916963f974b355c9b" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-77b916963f974b355c9b">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-07-20<\/caption>","data":[["AEROPLANE"],["AMIRCHAND"]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-658782920686c43b72c5" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-658782920686c43b72c5">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-07-14<\/caption>","data":[["KNACK"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-c6236b970b2cd648e88b" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-c6236b970b2cd648e88b">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-07-10<\/caption>","data":[["AASTHA"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-897574114b592b39389c" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-897574114b592b39389c">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-07-08<\/caption>","data":[["CORDELIA","CSM","RAMBHAJO"],[null,"",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":8,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-1743a894df88c6db26bc" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-1743a894df88c6db26bc">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-07-06<\/caption>","data":[["TURTLEMINT"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-059c379283d6d067f8e1" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-059c379283d6d067f8e1">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-06-30<\/caption>","data":[[null,"","","","","","","","","",""],["AEGISVOPAK","ARIS","ATHERENERG","BELRISE","ELLEN","GLOBECIVIL","KALPATARU","OSWALPUMPS","PROSTARM","SCODATUBES","THELEELA"]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":16,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[10,16,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-69c5a643e8b63a2eaefc" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-69c5a643e8b63a2eaefc">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-06-18<\/caption>","data":[["HEXAGON"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-ff136ab6eef3a4230c31" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-ff136ab6eef3a4230c31">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-06-16<\/caption>","data":[["CMRGREEN"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-9e8066298ae145dace36" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-9e8066298ae145dace36">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-05-14<\/caption>","data":[["KISSHT"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-8ccbaab7fec14412b56e" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-8ccbaab7fec14412b56e">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-04-27<\/caption>","data":[["OMPOWER"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-578806681f901d8511a5" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-578806681f901d8511a5">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-04-09<\/caption>","data":[["AMIRCHAND","POWERICA","SAIPARENT"],[null,"",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":8,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-0e97396fa982b3c39c8f" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-0e97396fa982b3c39c8f">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-04-07<\/caption>","data":[["CMPDI"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-0a64527cdf8d75eb863c" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-0a64527cdf8d75eb863c">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-04-01<\/caption>","data":[["GSPCROP"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-6f2d94bd3ab773098676" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-6f2d94bd3ab773098676">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-03-30<\/caption>","data":[["INNOVISION","","","","","","","","","",""],["AGARWALEYE","AJAXENGG","DENTA","HEXT","INDOFARM","LAXMIDENTL","QPOWER","QUADFUTURE","SETL","STALLION","UNIMECH"]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":16,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[10,16,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-c4402a49c34512d589ad" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-c4402a49c34512d589ad">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-03-25<\/caption>","data":[["RSL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-025a15a9636cecb46de4" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-025a15a9636cecb46de4">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-03-17<\/caption>","data":[["SEDEMAC"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-e8d20a83eaeb2eab8510" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-e8d20a83eaeb2eab8510">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-03-11<\/caption>","data":[["OMNI"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-2d3055e7d34efda18608" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-2d3055e7d34efda18608">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-03-10<\/caption>","data":[["PNGSREVA"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-cea3d734f46b2d833d09" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-cea3d734f46b2d833d09">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-03-09<\/caption>","data":[["CLEANMAX"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-20643ff4e2128ba0f75d" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-20643ff4e2128ba0f75d">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-03-05<\/caption>","data":[["GAUDIUMIVF"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-13eb73ddd14a9993a1f7" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-13eb73ddd14a9993a1f7">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-02-20<\/caption>","data":[["AYE","FRACTAL"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-8ea1766d5edd335af30e" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-8ea1766d5edd335af30e">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-02-02<\/caption>","data":[["SHADOWFAX"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-1160f6e130d7ec3e3578" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-1160f6e130d7ec3e3578">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-01-28<\/caption>","data":[["AMAGI"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-3db69ffd3d589b9ab380" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-3db69ffd3d589b9ab380">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-01-23<\/caption>","data":[["BHARATCOAL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-c89b65c997840c1090b6" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-c89b65c997840c1090b6">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2026-01-05<\/caption>","data":[["GKSL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-b989f7f4a5d49cd2357c" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-b989f7f4a5d49cd2357c">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-12-31<\/caption>","data":[[null,"","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],["ACMESOLAR","AFCONS","ARKADE","BAJAJHFL","BALAJEE","BLACKBUCK","CARRARO","CEWATER","DAMCAPITAL","DBEIL","DIFFNKG","ECOSMOBLTY","EIEL","FIRSTCRY","GALAPREC","GARUDA","GODAVARIB","HYUNDAI","IGIL","IKS","INTERARCH","KRN","KROSS","MAMATA","MANBA","MOBIKWIK","NIVABUPA","NORTHARC","NTPCGREEN","ORIENTTECH","PNGJL","PREMIERENE","SAGILITY","SAILIFE","SANATHAN","SENORES","SSDL","STYLEBAAZA","SURAKSHA","SWIGGY","TOLINS","TRANSRAILL","UNIECOM","VENTIVE","VMM","WAAREEENER","WCIL"]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":52,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[10,25,50,52,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-f4df337c4b83458004bb" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-f4df337c4b83458004bb">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-12-30<\/caption>","data":[["KSHINTL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-4513f2ee07a592676150" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-4513f2ee07a592676150">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-12-26<\/caption>","data":[["ICICIAMC"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-1f00f45c518c0dd4c1ba" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-1f00f45c518c0dd4c1ba">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-12-23<\/caption>","data":[["NEPHROPLUS","PARKHOSPS"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-50c1afaa24a22a03349f" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-50c1afaa24a22a03349f">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-12-19<\/caption>","data":[["CORONA","WAKEFIT"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-57d99bc4b43f680f69a0" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-57d99bc4b43f680f69a0">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-12-16<\/caption>","data":[["AEQUS","MEESHO","VIDYAWIRES"],[null,"",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":8,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-0e62de885d02e79d17d8" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-0e62de885d02e79d17d8">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-12-04<\/caption>","data":[["SUDEEPPHRM"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-913a93208c17b5c2475e" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-913a93208c17b5c2475e">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-12-02<\/caption>","data":[["EXCELSOFT"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-c2f44fdd761d940ffdf1" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-c2f44fdd761d940ffdf1">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-11-27<\/caption>","data":[["CAPILLARY"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-735c2845349d3e655d1d" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-735c2845349d3e655d1d">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-11-26<\/caption>","data":[["UTLSOLAR"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-0824f93664dba10ab61e" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-0824f93664dba10ab61e">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-11-25<\/caption>","data":[["TENNIND"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-511460b98a910c223bf0" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-511460b98a910c223bf0">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-11-24<\/caption>","data":[["EMMVEE","PWL"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-c969db9f3743e0b2c433" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-c969db9f3743e0b2c433">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-11-20<\/caption>","data":[["PINELABS"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-9b1ed7fe7c951e450719" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-9b1ed7fe7c951e450719">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-11-18<\/caption>","data":[["GROWW"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-7a43ba95ed2e244082fb" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-7a43ba95ed2e244082fb">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-11-14<\/caption>","data":[["LENSKART"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-7e15f78b0c1b34c0a339" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-7e15f78b0c1b34c0a339">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-11-13<\/caption>","data":[["STUDDS"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-7942385521e90a8dab7c" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-7942385521e90a8dab7c">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-11-12<\/caption>","data":[["ORKLAINDIA"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-7c218725fd889d739be4" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-7c218725fd889d739be4">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-30<\/caption>","data":[["MIDWESTLTD"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-a35d8ce49ff37681165f" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-a35d8ce49ff37681165f">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-24<\/caption>","data":[["CANHLIFE"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-bcda214d79312b700cd0" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-bcda214d79312b700cd0">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-23<\/caption>","data":[["CRAMC","RUBICON"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-811e9c5465a1e80103f3" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-811e9c5465a1e80103f3">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-20<\/caption>","data":[["LGEINDIA"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-9b737ec09c769e3f8b2f" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-9b737ec09c769e3f8b2f">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-17<\/caption>","data":[["TATACAP"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-b96b072b90e00a33ee4a" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-b96b072b90e00a33ee4a">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-16<\/caption>","data":[["WEWORK"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-3e81731b5d2a7449f696" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-3e81731b5d2a7449f696">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-14<\/caption>","data":[["ADVANCE"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-0eda097aaacb1eff4425" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-0eda097aaacb1eff4425">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-13<\/caption>","data":[["FABTECH","GLOTTIS"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-78679dab1c2cfd75618c" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-78679dab1c2cfd75618c">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-10<\/caption>","data":[["PACEDIGITK"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-e3c502735e8eb23b6e20" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-e3c502735e8eb23b6e20">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-09<\/caption>","data":[["TRUALT"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-68a5366fb186f4031ea4" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-68a5366fb186f4031ea4">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-08<\/caption>","data":[["BMWVENTLTD","EPACKPEB","JAINREC"],[null,"",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":8,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-6aa0c17b136abaf68b22" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-6aa0c17b136abaf68b22">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-07<\/caption>","data":[["ARSSBL","JARO","SOLARWORLD","STYL"],[null,"","",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":9,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[9,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-e82c50e53c54db1db9f8" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-e82c50e53c54db1db9f8">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-06<\/caption>","data":[["ATLANTAELE","GANESHCP"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-57e0e55b9a15d4907b9f" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-57e0e55b9a15d4907b9f">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-03<\/caption>","data":[["GKENERGY","SAATVIKGL"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-61cbd7b9b561839a4295" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-61cbd7b9b561839a4295">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-10-01<\/caption>","data":[["IVALUE"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-43423066f7c7fdf14b8a" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-43423066f7c7fdf14b8a">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-09-30<\/caption>","data":[["VMSTMT","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""],["AADHARHFC","ABDL","AFIL","AKUMS","AWFIS","BANSALWIRE","BHARTIHEXA","CAPITALSFB","CEIGALL","DEEDEV","EMCURE","ENTERO","EXICOM","GODIGIT","GOPAL","GPTHEALTH","INDGN","IXIGO","JGCHEM","JNKINDIA","JSFB","JUNIPER","KRONOX","KRYSTAL","MUKKA","OLAELEC","PLATIND","PVSL","RKSWAMY","RPTECH","SANSTAR","STANLEY","TBOTEK","VRAJ","VSTL"]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":40,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[10,25,40,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-72a5ecd9fddd8fde3b6e" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-72a5ecd9fddd8fde3b6e">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-09-29<\/caption>","data":[["EUROPRATIK"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-bd39bced478d4d2844d8" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-bd39bced478d4d2844d8">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-09-23<\/caption>","data":[["SHRINGARMS","URBANCO"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-50413be81a182e018201" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-50413be81a182e018201">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-09-09<\/caption>","data":[["AHCL","VIKRAN"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-ff09a3ae2c0a25da7913" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-ff09a3ae2c0a25da7913">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-09-03<\/caption>","data":[["MEIL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-fef1d46600427c868258" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-fef1d46600427c868258">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-09-02<\/caption>","data":[["GEMAROMA","PATELRMART","SHREEJISPG","VIKRAMSOLR"],[null,"","",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":9,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[9,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-db266d70f6db36d891ca" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-db266d70f6db36d891ca">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-08-26<\/caption>","data":[["REGAAL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-b544feebbf0090b51a3b" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-b544feebbf0090b51a3b">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-08-25<\/caption>","data":[["BLUESTONE"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-fc71f3ead91e82267195" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-fc71f3ead91e82267195">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-08-21<\/caption>","data":[["ALLTIME","JSWCEMENT"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-7057e674cc8ce53815d8" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-7057e674cc8ce53815d8">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-08-19<\/caption>","data":[["HILINFRA"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-0b0375578d9c02955997" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-0b0375578d9c02955997">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-08-12<\/caption>","data":[["LOTUSDEV","MBEL"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-713dbb3cbd1974ef28eb" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-713dbb3cbd1974ef28eb">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-08-11<\/caption>","data":[["CPPLUS","LAXMIINDIA"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-34ba6d7eb9be7878192b" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-34ba6d7eb9be7878192b">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-08-07<\/caption>","data":[["SHANTIGOLD"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-d14c1dcf0335f4612e32" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-d14c1dcf0335f4612e32">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-08-06<\/caption>","data":[["BRIGHOTEL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-1aec29462836d104401a" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-1aec29462836d104401a">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-08-04<\/caption>","data":[["EBGNG","INDIQUBE"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-9edd0dce77a523adb931" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-9edd0dce77a523adb931">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-07-25<\/caption>","data":[["ANTHEM"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-a2b972c4b6092130360e" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-a2b972c4b6092130360e">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-07-24<\/caption>","data":[["SMARTWORKS"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-9e849446d7ddf30b1404" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-9e849446d7ddf30b1404">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-07-18<\/caption>","data":[["TRAVELFOOD"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-e30c025c1e5a51599a6f" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-e30c025c1e5a51599a6f">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-07-15<\/caption>","data":[["CRIZAC"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-851e3184c603a0436d2f" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-851e3184c603a0436d2f">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-07-09<\/caption>","data":[["IGCL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-02ad5be94e508792f4aa" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-02ad5be94e508792f4aa">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-07-08<\/caption>","data":[["HDBFS","SAMBHV"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-7bc6d9731a39b6a34dd2" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-7bc6d9731a39b6a34dd2">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-07-07<\/caption>","data":[["ARIS","ELLEN","GLOBECIVIL","KALPATARU","OSWALPUMPS","",""],["BLSE","EPACK","INNOVACAP","JYOTICNC","MEDIASSIST","NOVAAGRI","PARKHOTELS"]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":12,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[10,12,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-cd95e17064ed8de1ffa7" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-cd95e17064ed8de1ffa7">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-06-10<\/caption>","data":[["SCODATUBES"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-87bc69b3b1fa3b44adce" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-87bc69b3b1fa3b44adce">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-06-09<\/caption>","data":[["PROSTARM"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-877d5749a291e5019cd6" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-877d5749a291e5019cd6">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-06-06<\/caption>","data":[["AEGISVOPAK","THELEELA"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-ac7d1056b6b5e6455a04" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-ac7d1056b6b5e6455a04">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-06-03<\/caption>","data":[["BELRISE"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-145a3b77fab436d2b67c" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-145a3b77fab436d2b67c">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-05-12<\/caption>","data":[["ATHERENERG"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-7258ba47b4a8d7e8c0cb" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-7258ba47b4a8d7e8c0cb">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-03-28<\/caption>","data":[[null,"","","","","","","","","","","","","","","","","",""],["ASKAUTOLTD","AZAD","BLUEJET","CELLO","DOMS","ESAFSFB","FEDFINA","FLAIR","GANDHAR","HAPPYFORGE","HONASA","INDIASHLTR","INOXINDIA","IREDA","MOTISONS","MUFTI","MUTHOOTMF","SURAJEST","TATATECH"]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":24,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[10,24,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-56cb634fdff1bc488f9f" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-56cb634fdff1bc488f9f">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-03-03<\/caption>","data":[["QPOWER"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-41f62363ec9d2bd110a4" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-41f62363ec9d2bd110a4">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-02-25<\/caption>","data":[["HEXT"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-e560fee63d8ee173c3de" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-e560fee63d8ee173c3de">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-02-21<\/caption>","data":[["AJAXENGG"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-f89999f2f4993fe41235" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-f89999f2f4993fe41235">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-02-10<\/caption>","data":[["AGARWALEYE"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-3a87238dc0a6234601e6" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-3a87238dc0a6234601e6">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-02-03<\/caption>","data":[["DENTA"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-13992c8bac7ee74edb49" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-13992c8bac7ee74edb49">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-01-29<\/caption>","data":[["STALLION"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-53fe2bd01334c705a399" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-53fe2bd01334c705a399">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-01-24<\/caption>","data":[["LAXMIDENTL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-3fef900edab78f40000f" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-3fef900edab78f40000f">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-01-20<\/caption>","data":[["QUADFUTURE"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-ecf9901fd21c9ae256fa" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-ecf9901fd21c9ae256fa">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-01-17<\/caption>","data":[["SETL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-866a4cec2ff0d5c2be24" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-866a4cec2ff0d5c2be24">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-01-13<\/caption>","data":[["INDOFARM"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-4a7c6ea0dac3554da94d" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-4a7c6ea0dac3554da94d">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-01-06<\/caption>","data":[["CARRARO","SENORES","UNIMECH","VENTIVE"],[null,"","",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":9,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[9,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-23d2f87c2b4ed4b08398" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-23d2f87c2b4ed4b08398">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2025-01-02<\/caption>","data":[["CEWATER","DAMCAPITAL","MAMATA","SANATHAN","TRANSRAILL"],[null,"","","",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":10,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-4affc30e0ab00ccaed24" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-4affc30e0ab00ccaed24">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-12-31<\/caption>","data":[[null,"","","","","","","","","","","","","","","","","","","","",""],["AEROFLEX","CONCORDBIO","EMSLIMITED","IRMENERGY","JLHL","JSWINFRA","KALAMANDIR","MVGJL","PYRAMID","RATNAVEER","RISHABH","RRKABEL","SAMHI","SBFC","SIGNATURE","TVSSCS","UDS","VALIANTLAB","VPRPL","YATHARTH","YATRA","ZAGGLE"]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":27,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[10,25,27,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-d10119cd770aea379ef7" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-d10119cd770aea379ef7">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-12-27<\/caption>","data":[["IGIL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-478a7d72ccc5b256234f" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-478a7d72ccc5b256234f">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-12-26<\/caption>","data":[["IKS","MOBIKWIK","SAILIFE","VMM"],[null,"","",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":9,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[9,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-7280a4aeb18a9427b1be" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-7280a4aeb18a9427b1be">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-12-12<\/caption>","data":[["SURAKSHA"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-96a438e89f64f3a02e44" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-96a438e89f64f3a02e44">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-12-09<\/caption>","data":[["EIEL","NTPCGREEN"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-d3f6f889354282573075" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-d3f6f889354282573075">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-11-29<\/caption>","data":[["BLACKBUCK"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-1315ddec7189ccd2a59c" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-1315ddec7189ccd2a59c">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-11-22<\/caption>","data":[["NIVABUPA"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-a43dafb11298dd0b1a90" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-a43dafb11298dd0b1a90">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-11-21<\/caption>","data":[["ACMESOLAR","SWIGGY"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-a80ee27619c88cd3d7de" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-a80ee27619c88cd3d7de">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-11-19<\/caption>","data":[["SAGILITY"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-711044eb0274d8876d14" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-711044eb0274d8876d14">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-11-08<\/caption>","data":[["AFCONS"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-6f34295e824d199e8463" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-6f34295e824d199e8463">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-11-05<\/caption>","data":[["DBEIL","GODAVARIB","WAAREEENER"],[null,"",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":8,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-ba2d009cae5d12a61090" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-ba2d009cae5d12a61090">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-10-28<\/caption>","data":[["GARUDA","HYUNDAI"],[null,""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":7,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[7,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-0015b4d5534b60780a55" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-0015b4d5534b60780a55">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-10-10<\/caption>","data":[["DIFFNKG","KRN","MANBA"],[null,"",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":8,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-822b48aa67a32dd610aa" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-822b48aa67a32dd610aa">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-09-30<\/caption>","data":[["ARKADE","NORTHARC","WCIL","","","","","","","","","","","","","","","","","","","","","","","","",""],["ACI","AFSL","AVALON","BIKAJI","CYIENTDLM","DCXINDIA","DHARMAJ","DIVGIITTS","ELIN","FIVESTAR","FUSION","GSLSU","HMAAGRO","IDEAFORGE","IKIO","INOXGREEN","KAYNES","KFINTECH","LANDMARK","MANKIND","MEDANTA","NETWEB","RADIANTCMS","RUSTOMJEE","SENCO","SULA","UNIPARTS","UTKARSHBNK"]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":33,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[10,25,33,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-47a3b2e800a7a64828b1" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-47a3b2e800a7a64828b1">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-09-23<\/caption>","data":[["PNGJL"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-501cbc769bc569be3d69" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-501cbc769bc569be3d69">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-09-20<\/caption>","data":[["BAJAJHFL","KROSS","TOLINS"],[null,"",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":8,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-1881ef260779b8cf5984" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-1881ef260779b8cf5984">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-09-18<\/caption>","data":[["BALAJEE"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-54924ec180256bb3ee0e" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-54924ec180256bb3ee0e">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-09-13<\/caption>","data":[["GALAPREC"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-e6ab1ddfa16e7114270b" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-e6ab1ddfa16e7114270b">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-09-12<\/caption>","data":[["STYLEBAAZA"],[null]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":6,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[6,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-5fe029a01a09ee6116af" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-5fe029a01a09ee6116af">{"x":{"filter":"none","vertical":false,"caption":"<caption>On  2024-09-11<\/caption>","data":[["AKUMS","CEIGALL","ECOSMOBLTY","FIRSTCRY","INTERARCH","OLAELEC","ORIENTTECH","PREMIERENE","SANSTAR","SSDL","UNIECOM"],[null,"","","","","","","","","",""]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th>Entries<\/th>\n      <th>Exits<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"t","autoWidth":true,"pageLength":16,"columnDefs":[{"width":"40%","visible":true,"targets":"_all"},{"name":"Entries","targets":0},{"name":"Exits","targets":1}],"order":[],"orderClasses":false,"lengthMenu":[10,16,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+</div>
+
+&nbsp;
+&nbsp;
+<hr />
+<p style="text-align: center;">Copyright &copy; 2023 SAS Data Analytics Pvt. Ltd. All rights reserved.</p>
+<p style="text-align: center;"><a href="https://github.com/stockviz/reports/issues">&#x1F41E;</a></p>
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
